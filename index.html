@@ -1,178 +1,430 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sunrise Zodiac Calendar</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sunrise Zodiac & Moon Calendar</title>
   <style>
+    :root {
+      --bg1: #f8fafc;
+      --bg2: #e2e8f0;
+      --card: #ffffff;
+      --muted: #64748b;
+      --text: #0f172a;
+      --line: #cbd5e1;
+      --soft: #f1f5f9;
+      --accent: #111827;
+      --ok-bg: #ecfeff;
+      --ok-text: #155e75;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f6f8;
       margin: 0;
-      padding: 20px;
-      color: #1f2937;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+      padding: 16px;
     }
 
-    .container {
-      max-width: 760px;
+    .wrap {
+      max-width: 1120px;
       margin: 0 auto;
-      background: white;
-      border-radius: 14px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-      padding: 24px;
     }
 
-    h1 {
-      margin-top: 0;
-      font-size: 28px;
+    .hero {
+      text-align: center;
+      margin-bottom: 20px;
     }
 
-    p.sub {
-      color: #4b5563;
-      margin-top: -4px;
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
     }
 
-    .row {
+    .hero p {
+      margin: 0 auto;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3, .grid-4 {
+      display: grid;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 18px 0;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .input-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-top: 16px;
     }
 
-    .box {
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 14px;
-    }
-
-    .label {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #6b7280;
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .value {
-      font-size: 18px;
-      font-weight: 600;
-      word-break: break-word;
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 15px;
+      background: white;
+      color: var(--text);
     }
 
-    .big {
-      font-size: 34px;
-      font-weight: 700;
-      margin-top: 8px;
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
     }
 
     button {
-      margin-top: 18px;
-      padding: 12px 16px;
       border: none;
-      border-radius: 10px;
-      background: #111827;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: var(--accent);
       color: white;
-      font-size: 16px;
       cursor: pointer;
-    }
-
-    button:hover {
-      opacity: 0.92;
-    }
-
-    .muted {
-      color: #6b7280;
       font-size: 14px;
     }
 
-    .error {
-      margin-top: 16px;
-      background: #fef2f2;
-      color: #991b1b;
-      padding: 12px;
-      border-radius: 10px;
+    button.secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--line);
     }
 
-    .ok {
-      margin-top: 16px;
-      background: #ecfeff;
-      color: #155e75;
-      padding: 12px;
-      border-radius: 10px;
+    .converted {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: center;
     }
 
-    @media (max-width: 640px) {
-      .row {
+    .eyebrow {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 8px;
+    }
+
+    .big-date {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .subline {
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    .soft-box {
+      background: var(--soft);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .soft-box .label, .mini .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .soft-box .value {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .mini .value {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .mini .sub {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+
+    .status {
+      display: none;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .status.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .wheel-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 0 2px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      background: transparent;
+    }
+
+    .mapping-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .mapping-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: white;
+    }
+
+    .mapping-item.active {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    .mapping-item.opposite {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .mapping-item .small {
+      font-size: 13px;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .mapping-item .main {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2,
+      .converted,
+      .grid-3,
+      .grid-4,
+      .mapping-grid {
         grid-template-columns: 1fr;
       }
 
-      .big {
-        font-size: 28px;
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .big-date {
+        font-size: 40px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Sunrise Zodiac Calendar</h1>
-    <p class="sub">
-      Uses phone/browser time and GPS. Month starts on the first sunrise when the Sun is already in the new sign.
-    </p>
-
-    <div class="box">
-      <div class="label">Converted date</div>
-      <div id="zodiacDate" class="big">—</div>
-      <div id="zodiacMeta" class="muted" style="margin-top: 8px;">Waiting for location…</div>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Sunrise Zodiac & Moon Calendar</h1>
+      <p>
+        Day starts at sunrise. Month starts on the first sunrise when the Sun is already in the next tropical sign.
+        Moon phase is shown together with the zodiac date.
+      </p>
     </div>
 
-    <div class="row">
-      <div class="box">
-        <div class="label">Current local date & time</div>
-        <div id="localDateTime" class="value">—</div>
+    <div id="okBox" class="status ok"></div>
+    <div id="errBox" class="status err"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">Inputs</div>
+        <div class="card-body">
+          <div class="input-grid">
+            <div>
+              <label for="dateInput">Gregorian date</label>
+              <input id="dateInput" type="date" />
+            </div>
+
+            <div class="row-2">
+              <div>
+                <label for="latInput">Latitude</label>
+                <input id="latInput" type="text" value="52.5200" />
+              </div>
+              <div>
+                <label for="lonInput">Longitude</label>
+                <input id="lonInput" type="text" value="13.4050" />
+              </div>
+            </div>
+
+            <div>
+              <label for="tzInput">Display time zone</label>
+              <input id="tzInput" type="text" />
+            </div>
+
+            <div class="buttons">
+              <button id="todayBtn">Use today</button>
+              <button id="berlinBtn" class="secondary">Berlin example</button>
+              <button id="gpsBtn">Use GPS</button>
+              <button id="calcBtn" class="secondary">Recalculate</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="box">
-        <div class="label">Time zone</div>
-        <div id="timeZone" class="value">—</div>
+
+      <div class="card">
+        <div class="card-header">Calendar wheel</div>
+        <div class="card-body">
+          <div class="wheel-wrap">
+            <canvas id="wheelCanvas" width="360" height="360"></canvas>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="row">
-      <div class="box">
-        <div class="label">Latitude / Longitude</div>
-        <div id="coords" class="value">—</div>
-      </div>
-      <div class="box">
-        <div class="label">Sunrise today</div>
-        <div id="sunriseValue" class="value">—</div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-body">
+        <div class="converted">
+          <div>
+            <div class="eyebrow">Converted date</div>
+            <div id="bigDate" class="big-date">—</div>
+            <div id="subDate" class="subline">—</div>
+          </div>
+          <div class="soft-box">
+            <div class="label">Gregorian input</div>
+            <div id="gregorianValue" class="value">—</div>
+
+            <div class="label">Sunrise at location</div>
+            <div id="sunriseValue" class="value">—</div>
+
+            <div class="label">Solar longitude at sunrise</div>
+            <div id="sunLongitudeValue" class="value" style="margin-bottom:0;">—</div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="row">
-      <div class="box">
-        <div class="label">Sign at sunrise</div>
-        <div id="signValue" class="value">—</div>
+    <div class="grid-4">
+      <div class="card mini">
+        <div class="card-header">Moon phase</div>
+        <div class="card-body">
+          <div id="moonPhaseValue" class="value">—</div>
+          <div id="moonWeekValue" class="sub">—</div>
+        </div>
       </div>
-      <div class="box">
-        <div class="label">Solar longitude at sunrise</div>
-        <div id="longitudeValue" class="value">—</div>
+
+      <div class="card mini">
+        <div class="card-header">Moon age</div>
+        <div class="card-body">
+          <div id="moonAgeValue" class="value">—</div>
+          <div class="sub">Since the last new moon.</div>
+        </div>
+      </div>
+
+      <div class="card mini">
+        <div class="card-header">Illumination</div>
+        <div class="card-body">
+          <div id="illuminationValue" class="value">—</div>
+          <div class="sub">Approximate visible lunar disc.</div>
+        </div>
+      </div>
+
+      <div class="card mini">
+        <div class="card-header">Opposite full-moon sign</div>
+        <div class="card-body">
+          <div id="oppositeSignValue" class="value">—</div>
+          <div class="sub">Mid-month full moon tends toward this sign.</div>
+        </div>
       </div>
     </div>
 
-    <div class="row">
-      <div class="box">
-        <div class="label">Month start</div>
-        <div id="monthStartValue" class="value">—</div>
+    <div class="grid-3">
+      <div class="card mini">
+        <div class="card-header">Month start</div>
+        <div class="card-body">
+          <div id="monthStartValue" class="value">—</div>
+          <div id="monthStartSub" class="sub">—</div>
+        </div>
       </div>
-      <div class="box">
-        <div class="label">Estimated month length</div>
-        <div id="monthLengthValue" class="value">—</div>
+
+      <div class="card mini">
+        <div class="card-header">Estimated month length</div>
+        <div class="card-body">
+          <div id="monthLengthValue" class="value">—</div>
+          <div class="sub">Determined from the next sign-boundary sunrise.</div>
+        </div>
+      </div>
+
+      <div class="card mini">
+        <div class="card-header">Location</div>
+        <div class="card-body">
+          <div id="locationValue" class="value">—</div>
+          <div class="sub">Sunrise matters, so place changes the result.</div>
+        </div>
       </div>
     </div>
 
-    <button id="refreshBtn">Refresh location and recalculate</button>
-
-    <div id="message" class="ok" style="display:none;"></div>
-    <div id="error" class="error" style="display:none;"></div>
+    <div class="card">
+      <div class="card-header">Month mapping</div>
+      <div class="card-body">
+        <div id="mappingGrid" class="mapping-grid"></div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -182,7 +434,7 @@
       "Sagittarius", "Capricorn", "Aquarius", "Pisces"
     ];
 
-    const MONTHS = {
+    const NORMAL_MONTH_NAMES = {
       Aries: "March",
       Taurus: "April",
       Gemini: "May",
@@ -197,7 +449,7 @@
       Pisces: "February"
     };
 
-    const SIGN_SYMBOLS = {
+    const SIGN_EMOJI = {
       Aries: "♈",
       Taurus: "♉",
       Gemini: "♊",
@@ -212,45 +464,77 @@
       Pisces: "♓"
     };
 
-    function showError(text) {
-      const el = document.getElementById("error");
+    const OPPOSITE_SIGN = {
+      Aries: "Libra",
+      Taurus: "Scorpio",
+      Gemini: "Sagittarius",
+      Cancer: "Capricorn",
+      Leo: "Aquarius",
+      Virgo: "Pisces",
+      Libra: "Aries",
+      Scorpio: "Taurus",
+      Sagittarius: "Gemini",
+      Capricorn: "Cancer",
+      Aquarius: "Leo",
+      Pisces: "Virgo"
+    };
+
+    const PHASES = [
+      { name: "New Moon", emoji: "🌑" },
+      { name: "Waxing Crescent", emoji: "🌒" },
+      { name: "First Quarter", emoji: "🌓" },
+      { name: "Waxing Gibbous", emoji: "🌔" },
+      { name: "Full Moon", emoji: "🌕" },
+      { name: "Waning Gibbous", emoji: "🌖" },
+      { name: "Last Quarter", emoji: "🌗" },
+      { name: "Waning Crescent", emoji: "🌘" }
+    ];
+
+    function qs(id) {
+      return document.getElementById(id);
+    }
+
+    function showOk(text) {
+      const el = qs("okBox");
       el.textContent = text;
       el.style.display = "block";
     }
 
-    function clearError() {
-      const el = document.getElementById("error");
-      el.style.display = "none";
-      el.textContent = "";
+    function hideOk() {
+      qs("okBox").style.display = "none";
+      qs("okBox").textContent = "";
     }
 
-    function showMessage(text) {
-      const el = document.getElementById("message");
+    function showErr(text) {
+      const el = qs("errBox");
       el.textContent = text;
       el.style.display = "block";
     }
 
-    function clearMessage() {
-      const el = document.getElementById("message");
-      el.style.display = "none";
-      el.textContent = "";
+    function hideErr() {
+      qs("errBox").style.display = "none";
+      qs("errBox").textContent = "";
     }
 
     function normalizeDegrees(deg) {
       return ((deg % 360) + 360) % 360;
     }
 
-    function dayOfYearUTC(date) {
+    function normalizeHours(hours) {
+      return ((hours % 24) + 24) % 24;
+    }
+
+    function dayOfYear(date) {
       const start = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
       return Math.floor((date - start) / 86400000) + 1;
     }
 
-    function julianDate(date) {
+    function getJulianDate(date) {
       return date.getTime() / 86400000 + 2440587.5;
     }
 
     function solarLongitude(date) {
-      const jd = julianDate(date);
+      const jd = getJulianDate(date);
       const T = (jd - 2451545.0) / 36525;
 
       const L0 = normalizeDegrees(280.46646 + T * (36000.76983 + T * 0.0003032));
@@ -262,28 +546,32 @@
         Math.sin(2 * Mrad) * (0.019993 - 0.000101 * T) +
         Math.sin(3 * Mrad) * 0.000289;
 
-      return normalizeDegrees(L0 + C);
+      const trueLongitude = L0 + C;
+      const omega = 125.04 - 1934.136 * T;
+      const apparentLongitude = trueLongitude - 0.00569 - 0.00478 * Math.sin((omega * Math.PI) / 180);
+
+      return normalizeDegrees(apparentLongitude);
     }
 
-    function signFromLongitude(lon) {
-      return SIGNS[Math.floor(lon / 30) % 12];
+    function signFromLongitude(longitude) {
+      return SIGNS[Math.floor(longitude / 30) % 12];
     }
 
-    function sunriseUTC(dateUTC, lat, lon) {
+    function sunriseUTC(date, latitude, longitude) {
       const zenith = 90.833;
-      const N = dayOfYearUTC(dateUTC);
-      const lngHour = lon / 15;
+      const N = dayOfYear(date);
+      const lngHour = longitude / 15;
       const t = N + (6 - lngHour) / 24;
 
       const M = 0.9856 * t - 3.289;
       const L = normalizeDegrees(
         M +
-        1.916 * Math.sin(M * Math.PI / 180) +
-        0.020 * Math.sin(2 * M * Math.PI / 180) +
+        1.916 * Math.sin((M * Math.PI) / 180) +
+        0.02 * Math.sin((2 * M * Math.PI) / 180) +
         282.634
       );
 
-      let RA = Math.atan(0.91764 * Math.tan(L * Math.PI / 180)) * 180 / Math.PI;
+      let RA = (Math.atan(0.91764 * Math.tan((L * Math.PI) / 180)) * 180) / Math.PI;
       RA = normalizeDegrees(RA);
 
       const Lquadrant = Math.floor(L / 90) * 90;
@@ -291,214 +579,386 @@
       RA = RA + (Lquadrant - RAquadrant);
       RA /= 15;
 
-      const sinDec = 0.39782 * Math.sin(L * Math.PI / 180);
+      const sinDec = 0.39782 * Math.sin((L * Math.PI) / 180);
       const cosDec = Math.cos(Math.asin(sinDec));
 
       const cosH =
-        (Math.cos(zenith * Math.PI / 180) - sinDec * Math.sin(lat * Math.PI / 180)) /
-        (cosDec * Math.cos(lat * Math.PI / 180));
+        (Math.cos((zenith * Math.PI) / 180) - sinDec * Math.sin((latitude * Math.PI) / 180)) /
+        (cosDec * Math.cos((latitude * Math.PI) / 180));
 
       if (cosH > 1 || cosH < -1) return null;
 
-      let H = 360 - Math.acos(cosH) * 180 / Math.PI;
+      let H = 360 - (Math.acos(cosH) * 180) / Math.PI;
       H /= 15;
 
       const Tlocal = H + RA - 0.06571 * t - 6.622;
-      let UT = Tlocal - lngHour;
-      UT = ((UT % 24) + 24) % 24;
+      const UT = normalizeHours(Tlocal - lngHour);
 
       const hours = Math.floor(UT);
       const minutes = Math.floor((UT - hours) * 60);
       const seconds = Math.floor((((UT - hours) * 60) - minutes) * 60);
 
       return new Date(Date.UTC(
-        dateUTC.getUTCFullYear(),
-        dateUTC.getUTCMonth(),
-        dateUTC.getUTCDate(),
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate(),
         hours,
         minutes,
         seconds
       ));
     }
 
-    function findMonthStart(localDate, lat, lon) {
-      const currentSign = signAtSunrise(localDate, lat, lon)?.sign;
-      if (!currentSign) return null;
+    function findMonthStart(date, latitude, longitude) {
+      const currentSunrise = sunriseUTC(date, latitude, longitude);
+      if (!currentSunrise) return null;
 
-      let probe = new Date(localDate.getFullYear(), localDate.getMonth(), localDate.getDate());
+      const currentSign = signFromLongitude(solarLongitude(currentSunrise));
+      let probe = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 
       for (let i = 0; i < 40; i++) {
         const prev = new Date(probe);
-        prev.setDate(prev.getDate() - 1);
-
-        const prevInfo = signAtSunrise(prev, lat, lon);
-        if (!prevInfo) return null;
-
-        if (prevInfo.sign !== currentSign) {
-          return probe;
-        }
-
+        prev.setUTCDate(prev.getUTCDate() - 1);
+        const prevSunrise = sunriseUTC(prev, latitude, longitude);
+        if (!prevSunrise) return null;
+        const prevSign = signFromLongitude(solarLongitude(prevSunrise));
+        if (prevSign !== currentSign) return probe;
         probe = prev;
       }
 
       return null;
     }
 
-    function signAtSunrise(localDate, lat, lon) {
-      const utcDate = new Date(Date.UTC(
-        localDate.getFullYear(),
-        localDate.getMonth(),
-        localDate.getDate()
-      ));
-
-      const sunrise = sunriseUTC(utcDate, lat, lon);
-      if (!sunrise) return null;
-
-      const longitude = solarLongitude(sunrise);
-      const sign = signFromLongitude(longitude);
-
-      return { sunrise, longitude, sign };
-    }
-
-    function formatDate(date) {
-      return new Intl.DateTimeFormat(undefined, {
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-      }).format(date);
-    }
-
-    function formatDateTime(date) {
-      return new Intl.DateTimeFormat(undefined, {
+    function formatLocalDate(date, timeZone) {
+      return new Intl.DateTimeFormat("en-GB", {
         year: "numeric",
         month: "long",
         day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
+        timeZone
       }).format(date);
     }
 
-    function formatTime(date) {
-      return new Intl.DateTimeFormat(undefined, {
+    function formatLocalTime(date, timeZone) {
+      return new Intl.DateTimeFormat("en-GB", {
         hour: "2-digit",
         minute: "2-digit",
-        second: "2-digit"
+        second: "2-digit",
+        hour12: false,
+        timeZone
       }).format(date);
     }
 
-    function getMonthLength(localDate, lat, lon, monthStart) {
+    function zodiacYearLabel(date, latitude, longitude) {
+      const year = date.getUTCFullYear();
+      const march20 = new Date(Date.UTC(year, 2, 20));
+      const march21 = new Date(Date.UTC(year, 2, 21));
+      const sunrise20 = sunriseUTC(march20, latitude, longitude);
+      const sunrise21 = sunriseUTC(march21, latitude, longitude);
+
+      let ariesStartYear = year;
+
+      if (sunrise20 && signFromLongitude(solarLongitude(sunrise20)) === "Aries") {
+        ariesStartYear = year;
+      } else if (sunrise21 && signFromLongitude(solarLongitude(sunrise21)) === "Aries") {
+        ariesStartYear = year;
+      } else {
+        ariesStartYear = year - 1;
+      }
+
+      const sunrise = sunriseUTC(date, latitude, longitude);
+      const sign = signFromLongitude(solarLongitude(sunrise));
+
+      if (["January", "February"].includes(NORMAL_MONTH_NAMES[sign])) {
+        return ariesStartYear + 1;
+      }
+
+      return ariesStartYear;
+    }
+
+    function lunarAge(date) {
+      const jd = getJulianDate(date);
+      const daysSinceKnownNewMoon = jd - 2451550.1;
+      const synodicMonth = 29.53058867;
+      return ((daysSinceKnownNewMoon % synodicMonth) + synodicMonth) % synodicMonth;
+    }
+
+    function moonPhaseInfo(date) {
+      const age = lunarAge(date);
+      const fraction = age / 29.53058867;
+      const index = Math.floor((fraction * 8) + 0.5) % 8;
+      const illumination = 0.5 * (1 - Math.cos(2 * Math.PI * fraction));
+
+      let quarter = "Moon Week 1";
+      if (age >= 7.3826 && age < 14.7653) quarter = "Moon Week 2";
+      else if (age >= 14.7653 && age < 22.1479) quarter = "Moon Week 3";
+      else if (age >= 22.1479) quarter = "Moon Week 4";
+
+      return {
+        age,
+        illumination,
+        name: PHASES[index].name,
+        emoji: PHASES[index].emoji,
+        quarter
+      };
+    }
+
+    function getMonthLength(date, monthStart, latitude, longitude) {
       for (let i = 1; i <= 35; i++) {
-        const probe = new Date(localDate);
-        probe.setDate(probe.getDate() + i);
-
-        const probeStart = findMonthStart(probe, lat, lon);
+        const probe = new Date(date);
+        probe.setUTCDate(probe.getUTCDate() + i);
+        const probeStart = findMonthStart(probe, latitude, longitude);
         if (probeStart && probeStart.getTime() !== monthStart.getTime()) {
-          return Math.round((probeStart - monthStart) / 86400000);
+          return Math.floor((probeStart - monthStart) / 86400000);
         }
       }
       return null;
     }
 
-    function zodiacYear(localDate, lat, lon) {
-      const currentInfo = signAtSunrise(localDate, lat, lon);
-      if (!currentInfo) return localDate.getFullYear();
+    function renderMapping(currentSign) {
+      const opposite = OPPOSITE_SIGN[currentSign];
+      const grid = qs("mappingGrid");
+      grid.innerHTML = "";
 
-      const currentMonth = MONTHS[currentInfo.sign];
-      const y = localDate.getFullYear();
+      SIGNS.forEach(sign => {
+        const div = document.createElement("div");
+        div.className = "mapping-item";
+        if (sign === currentSign) div.classList.add("active");
+        else if (sign === opposite) div.classList.add("opposite");
 
-      const march20 = new Date(y, 2, 20);
-      const march21 = new Date(y, 2, 21);
-
-      const s20 = signAtSunrise(march20, lat, lon);
-      const s21 = signAtSunrise(march21, lat, lon);
-
-      let ariesStart = y;
-      if (s20 && s20.sign === "Aries") {
-        ariesStart = y;
-      } else if (s21 && s21.sign === "Aries") {
-        ariesStart = y;
-      } else {
-        ariesStart = y - 1;
-      }
-
-      if (currentMonth === "January" || currentMonth === "February") {
-        return ariesStart + 1;
-      }
-      return ariesStart;
+        div.innerHTML = `
+          <div class="small">${NORMAL_MONTH_NAMES[sign]}</div>
+          <div class="main">${SIGN_EMOJI[sign]} ${sign}</div>
+        `;
+        grid.appendChild(div);
+      });
     }
 
-    function calculateForNow(lat, lon) {
-      clearError();
-      clearMessage();
+    function drawWheel(currentSign, moonPhase, dayOfMonth, monthLength) {
+      const canvas = qs("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
 
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      ctx.clearRect(0, 0, w, h);
 
-      document.getElementById("localDateTime").textContent = formatDateTime(now);
-      document.getElementById("timeZone").textContent =
-        Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
-      document.getElementById("coords").textContent =
-        `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      const outerR = 150;
+      const midR = 115;
+      const innerR = 72;
 
-      const info = signAtSunrise(today, lat, lon);
-      if (!info) {
-        showError("Could not calculate sunrise for this date and location.");
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, midR, 0, Math.PI * 2);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const currentIndex = SIGNS.indexOf(currentSign);
+      const oppositeIndex = SIGNS.indexOf(OPPOSITE_SIGN[currentSign]);
+
+      for (let i = 0; i < 12; i++) {
+        const startDeg = i * 30 - 90;
+        const endDeg = startDeg + 30;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, 138, startDeg * Math.PI / 180, endDeg * Math.PI / 180);
+        ctx.strokeStyle = i === currentIndex ? "#0f172a" : (i === oppositeIndex ? "#64748b" : "#cbd5e1");
+        ctx.lineWidth = i === currentIndex ? 18 : (i === oppositeIndex ? 14 : 12);
+        ctx.stroke();
+
+        const dividerDeg = i * 30 - 90;
+        const dRad = dividerDeg * Math.PI / 180;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(dRad) * 90, cy + Math.sin(dRad) * 90);
+        ctx.lineTo(cx + Math.cos(dRad) * 150, cy + Math.sin(dRad) * 150);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const midDeg = startDeg + 15;
+        const midRad = midDeg * Math.PI / 180;
+        const tx = cx + Math.cos(midRad) * 128;
+        const ty = cy + Math.sin(midRad) * 128;
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = i === currentIndex ? "#0f172a" : "#475569";
+        ctx.font = (i === currentIndex ? "700 12px Arial" : "500 12px Arial");
+        ctx.fillText(SIGN_EMOJI[SIGNS[i]], tx, ty - 6);
+        ctx.font = "9px Arial";
+        ctx.fillStyle = i === currentIndex ? "#0f172a" : "#64748b";
+        ctx.fillText(SIGNS[i], tx, ty + 9);
+      }
+
+      const progress = monthLength ? (dayOfMonth / monthLength) : 0;
+      const pointerDeg = currentIndex * 30 + progress * 30 - 90;
+      const pRad = pointerDeg * Math.PI / 180;
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(pRad) * 94, cy + Math.sin(pRad) * 94);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#0f172a";
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 15px Arial";
+      ctx.fillText(`${moonPhase.emoji} ${moonPhase.name}`, cx, cy - 24);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "13px Arial";
+      ctx.fillText(`Sun: ${currentSign}`, cx, cy - 2);
+      ctx.fillText(`Moon pair: ${OPPOSITE_SIGN[currentSign]}`, cx, cy + 18);
+      ctx.fillText(`Day ${dayOfMonth} of ${monthLength || "—"}`, cx, cy + 38);
+    }
+
+    function calculate() {
+      hideErr();
+      hideOk();
+
+      const latitude = Number(qs("latInput").value);
+      const longitude = Number(qs("lonInput").value);
+      const timeZone = qs("tzInput").value || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const dateText = qs("dateInput").value;
+
+      if (Number.isNaN(latitude) || Number.isNaN(longitude)) {
+        showErr("Latitude and longitude must be valid numbers.");
         return;
       }
 
-      const monthName = MONTHS[info.sign];
-      const monthStart = findMonthStart(today, lat, lon);
+      if (latitude < -90 || latitude > 90) {
+        showErr("Latitude must be between -90 and 90.");
+        return;
+      }
+
+      if (longitude < -180 || longitude > 180) {
+        showErr("Longitude must be between -180 and 180.");
+        return;
+      }
+
+      if (!dateText) {
+        showErr("Enter a valid date.");
+        return;
+      }
+
+      const [y, m, d] = dateText.split("-").map(Number);
+      const date = new Date(Date.UTC(y, m - 1, d));
+      if (Number.isNaN(date.getTime())) {
+        showErr("Enter a valid date.");
+        return;
+      }
+
+      const sunrise = sunriseUTC(date, latitude, longitude);
+      if (!sunrise) {
+        showErr("No sunrise exists for this date and latitude. Try a different date or place.");
+        return;
+      }
+
+      const longitudeAtSunrise = solarLongitude(sunrise);
+      const sign = signFromLongitude(longitudeAtSunrise);
+      const monthName = NORMAL_MONTH_NAMES[sign];
+
+      const monthStart = findMonthStart(date, latitude, longitude);
       if (!monthStart) {
-        showError("Could not determine the zodiac month start.");
+        showErr("Could not determine the zodiac month start.");
         return;
       }
 
-      const dayOfMonth = Math.floor((today - monthStart) / 86400000) + 1;
-      const monthLength = getMonthLength(today, lat, lon, monthStart);
-      const zYear = zodiacYear(today, lat, lon);
+      const dayOfMonth = Math.floor((date - monthStart) / 86400000) + 1;
+      const monthLength = getMonthLength(date, monthStart, latitude, longitude);
+      const zYear = zodiacYearLabel(date, latitude, longitude);
+      const moonPhase = moonPhaseInfo(sunrise);
+      const opposite = OPPOSITE_SIGN[sign];
 
-      document.getElementById("zodiacDate").textContent =
-        `${monthName} ${dayOfMonth}`;
-      document.getElementById("zodiacMeta").textContent =
-        `${SIGN_SYMBOLS[info.sign]} ${info.sign} month · Zodiac year ${zYear}`;
+      qs("bigDate").textContent = `${monthName} ${dayOfMonth}`;
+      qs("subDate").textContent = `${SIGN_EMOJI[sign]} ${sign} month · Zodiac year ${zYear}`;
 
-      document.getElementById("sunriseValue").textContent = formatTime(info.sunrise);
-      document.getElementById("signValue").textContent =
-        `${SIGN_SYMBOLS[info.sign]} ${info.sign}`;
-      document.getElementById("longitudeValue").textContent =
-        `${info.longitude.toFixed(2)}°`;
-      document.getElementById("monthStartValue").textContent =
-        formatDate(monthStart);
-      document.getElementById("monthLengthValue").textContent =
-        monthLength ? `${monthLength} days` : "—";
+      qs("gregorianValue").textContent = formatLocalDate(date, timeZone);
+      qs("sunriseValue").textContent = formatLocalTime(sunrise, timeZone);
+      qs("sunLongitudeValue").textContent = `${longitudeAtSunrise.toFixed(2)}°`;
 
-      showMessage("Location found and calendar calculated.");
+      qs("moonPhaseValue").textContent = `${moonPhase.emoji} ${moonPhase.name}`;
+      qs("moonWeekValue").textContent = moonPhase.quarter;
+      qs("moonAgeValue").textContent = `${moonPhase.age.toFixed(1)} days`;
+      qs("illuminationValue").textContent = `${(moonPhase.illumination * 100).toFixed(0)}%`;
+      qs("oppositeSignValue").textContent = `${SIGN_EMOJI[opposite]} ${opposite}`;
+
+      qs("monthStartValue").textContent = formatLocalDate(monthStart, timeZone);
+      qs("monthStartSub").textContent = `First sunrise already in ${sign}.`;
+      qs("monthLengthValue").textContent = monthLength ? `${monthLength} days` : "—";
+      qs("locationValue").textContent = `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`;
+
+      renderMapping(sign);
+      drawWheel(sign, moonPhase, dayOfMonth, monthLength || 0);
+
+      showOk("Calendar calculated.");
     }
 
-    function requestLocationAndCalculate() {
-      clearError();
-      clearMessage();
+    function useToday() {
+      const now = new Date();
+      qs("dateInput").value = now.toISOString().slice(0, 10);
+      calculate();
+    }
+
+    function useBerlin() {
+      qs("latInput").value = "52.5200";
+      qs("lonInput").value = "13.4050";
+      qs("tzInput").value = "Europe/Berlin";
+      calculate();
+    }
+
+    function useGPS() {
+      hideErr();
+      hideOk();
 
       if (!("geolocation" in navigator)) {
-        showError("Geolocation is not available in this browser.");
+        showErr("Geolocation is not available in this browser.");
         return;
       }
 
-      showMessage("Requesting GPS location...");
+      showOk("Requesting GPS location...");
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          const lat = position.coords.latitude;
-          const lon = position.coords.longitude;
-          calculateForNow(lat, lon);
+          qs("latInput").value = position.coords.latitude.toFixed(6);
+          qs("lonInput").value = position.coords.longitude.toFixed(6);
+          qs("dateInput").value = new Date().toISOString().slice(0, 10);
+          if (!qs("tzInput").value) {
+            qs("tzInput").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+          }
+          calculate();
         },
         (err) => {
-          let text = "Could not get location.";
-          if (err.code === 1) text = "Location permission was denied.";
-          if (err.code === 2) text = "Location is unavailable.";
-          if (err.code === 3) text = "Location request timed out.";
-          showError(text);
+          let msg = "Could not get location.";
+          if (err.code === 1) msg = "Location permission was denied.";
+          if (err.code === 2) msg = "Location is unavailable.";
+          if (err.code === 3) msg = "Location request timed out.";
+          showErr(msg);
         },
         {
           enableHighAccuracy: true,
@@ -508,13 +968,18 @@
       );
     }
 
-    document.getElementById("refreshBtn").addEventListener("click", requestLocationAndCalculate);
+    qs("todayBtn").addEventListener("click", useToday);
+    qs("berlinBtn").addEventListener("click", useBerlin);
+    qs("gpsBtn").addEventListener("click", useGPS);
+    qs("calcBtn").addEventListener("click", calculate);
 
-    document.getElementById("localDateTime").textContent = formatDateTime(new Date());
-    document.getElementById("timeZone").textContent =
-      Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
-
-    requestLocationAndCalculate();
+    (function init() {
+      qs("dateInput").value = new Date().toISOString().slice(0, 10);
+      qs("tzInput").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      renderMapping("Aries");
+      drawWheel("Aries", { emoji: "🌑", name: "New Moon" }, 1, 30);
+      calculate();
+    })();
   </script>
 </body>
 </html>
